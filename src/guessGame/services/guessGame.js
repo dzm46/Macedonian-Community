@@ -34,11 +34,19 @@ export {
   computeGuessPoints,
 };
 
+const CLOSED_PROMPT_VISIBLE_MS = 5000;
+
 export async function closeRoundPromptMessage(channel, promptMessageId, reason) {
   if (!promptMessageId || !channel?.isTextBased()) return;
 
   try {
     const promptMessage = await channel.messages.fetch(promptMessageId);
+    // Remove the finished round's card once people have had a moment to see it.
+    setTimeout(() => {
+      promptMessage.delete().catch((err) => {
+        logger.warn(`Could not delete guess round prompt ${promptMessageId}: ${err.message}`);
+      });
+    }, CLOSED_PROMPT_VISIBLE_MS);
     await promptMessage.edit(
       componentsV2Payload(createGuessPromptClosedContainer({ reason })),
     );
