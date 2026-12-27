@@ -36,19 +36,6 @@ services:
     networks:
       - titan-network
 
-  lavalink:
-    profiles:
-      - local-lavalink
-    image: ghcr.io/lavalink-devs/lavalink:4
-    container_name: titanbot-lavalink
-    restart: unless-stopped
-    environment:
-      - LAVALINK_PASSWORD=${LAVALINK_PASSWORD:-youshallnotpass}
-    volumes:
-      - ./lavalink/application.yml:/opt/Lavalink/application.yml
-    networks:
-      - titan-network
-
   db:
     image: postgres:15-alpine
     container_name: titanbot-db
