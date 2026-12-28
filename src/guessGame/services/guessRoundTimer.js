@@ -4,6 +4,8 @@ import { closeRoundPromptMessage } from './guessGame.js';
 import { createGuessTimeoutContainer } from '../utils/components.js';
 import { sendComponentsV2 } from '../utils/replies.js';
 
+const TIMEOUT_NOTICE_VISIBLE_MS = 5000;
+
 /** @type {Map<string, NodeJS.Timeout>} */
 const roundExpiryTimers = new Map();
 
@@ -44,7 +46,12 @@ export async function handleRoundExpired(client, guildId) {
 
   if (settings.enabled === 1 && channel?.isTextBased()) {
     try {
-      await sendComponentsV2(channel, createGuessTimeoutContainer({ secret }));
+      const notice = await sendComponentsV2(channel, createGuessTimeoutContainer({ secret }));
+      setTimeout(() => {
+        notice.delete().catch((err) => {
+          logger.warn(`Could not delete guess timeout message ${notice.id}: ${err.message}`);
+        });
+      }, TIMEOUT_NOTICE_VISIBLE_MS);
     } catch (err) {
       logger.warn(`Could not send guess timeout message in ${channel.id}: ${err.message}`);
     }
